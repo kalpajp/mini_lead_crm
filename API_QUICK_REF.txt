@@ -1,0 +1,108 @@
+================================================================================
+  MINI LEAD CRM - EXTERNAL API INTEGRATION QUICK REFERENCE
+================================================================================
+
+CURRENT CONFIGURATION:
+  API Base URL: http://localhost:4000 (default)
+  Frontend URL: http://localhost:5173 (dev)
+  Frontend URL: http://localhost:3000 (production)
+
+REQUIRED API ENDPOINTS:
+  GET    /leads                 - List all leads (with search/status params)
+  GET    /leads/:id             - Get single lead
+  POST   /leads                 - Create lead
+  PUT    /leads/:id             - Update lead
+  PATCH  /leads/:id             - Update lead status
+  DELETE /leads/:id             - Delete lead
+
+LEAD DATA MODEL:
+  {
+    id: string | number,
+    name: string (required),
+    email: string (required),
+    phone: string (optional),
+    status: "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "LOST",
+    source: string (optional),
+    created_at: ISO 8601 timestamp,
+    updated_at: ISO 8601 timestamp
+  }
+
+STATUS TRANSITIONS (enforced by app):
+  NEW          -> CONTACTED, LOST
+  CONTACTED    -> QUALIFIED, LOST
+  QUALIFIED    -> CONVERTED, LOST
+  CONVERTED    -> (locked)
+  LOST         -> (locked)
+
+QUICK START:
+  1. Start your API on port 4000
+  2. Run: pnpm dev
+  3. Check console: "🔗 API Client initialized with baseUrl: http://localhost:4000"
+  4. Navigate to http://localhost:5173/leads
+
+ENVIRONMENT VARIABLE (optional):
+  VITE_API_URL=http://your-api-server.com
+
+CORS REQUIREMENT:
+  Your API must allow CORS from http://localhost:5173 (dev) and deployment origin
+
+API CLIENT LOCATION:
+  client/api/client.js
+
+COMMON QUERY PARAMETERS:
+  GET /leads?search=john        - Search by name/email
+  GET /leads?status=NEW         - Filter by status
+  GET /leads?sortBy=name&order=asc  - Sort results
+
+ERROR RESPONSES (expected):
+  400 Bad Request -> { "message": "error description" }
+  404 Not Found   -> { "message": "Lead not found" }
+  500 Server Error -> { "message": "error description" }
+
+IMPORTANT NOTES:
+  • All timestamps should be ISO 8601 format
+  • Email validation happens on frontend (RFC standard)
+  • Status transitions are validated on both frontend and backend
+  • Leads array should be returned from GET /leads (not paginated)
+  • All PATCH requests must include full lead object in response
+
+TESTING ENDPOINTS:
+  curl http://localhost:4000/leads
+  curl http://localhost:4000/leads/1
+  curl -X POST http://localhost:4000/leads \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Test","email":"test@example.com","status":"NEW"}'
+
+FILES TO REVIEW:
+  • API_CONFIGURATION.md    - Full endpoint specifications
+  • EXTERNAL_API_SETUP.md   - Detailed setup guide
+  • client/api/client.js    - API client implementation
+  • client/hooks/useLeads.js - React Query integration
+
+DEBUGGING:
+  1. Check browser console for API logs
+  2. Open DevTools Network tab
+  3. Verify request URL is http://localhost:4000/...
+  4. Check response format matches expected Lead object
+  5. Look for CORS errors in console
+
+BUILD & DEPLOY:
+  Development:  pnpm dev
+  Build:        pnpm build
+  Start:        npm start (runs on port 3000)
+  Production:   VITE_API_URL=https://api.prod.com pnpm build
+
+VERIFICATION CHECKLIST:
+  ✓ API server running on http://localhost:4000
+  ✓ Frontend running on http://localhost:5173
+  ✓ Console shows API client initialization message
+  ✓ GET /leads returns array of Lead objects
+  ✓ Can create, update, delete leads
+  ✓ Status transitions enforce rules
+  ✓ Search and filter work
+  ✓ Kanban board loads leads
+
+================================================================================
+Last Updated: May 13, 2025
+Status: Ready for External API Integration
+================================================================================
